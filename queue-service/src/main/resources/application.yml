@@ -1,0 +1,53 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: queue-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/queue_db}
+    username: ${SPRING_DATASOURCE_USERNAME:campusprint}
+    password: ${SPRING_DATASOURCE_PASSWORD:campusprint}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: queue-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+campusprint:
+  kafka:
+    topics:
+      print-jobs: print-jobs
+  queue:
+    pages-per-minute: 10
+    wait-time-cache-ttl-seconds: 300
+  security:
+    jwt:
+      secret: ${JWT_SECRET:Y2FtcHVzcHJpbnQtZGV2LXNlY3JldC1rZXktMjAyNi1jaGFuZ2UtaW4tcHJvZHVjdGlvbg==}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

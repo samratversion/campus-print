@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: job-service
+          uri: ${JOB_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/jobs/**
+        - id: queue-service
+          uri: ${QUEUE_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/queue/**
+
+campusprint:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:Y2FtcHVzcHJpbnQtZGV2LXNlY3JldC1rZXktMjAyNi1jaGFuZ2UtaW4tcHJvZHVjdGlvbg==}
+      expiration-seconds: 3600
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
